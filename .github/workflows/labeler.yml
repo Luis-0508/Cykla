@@ -1,7 +1,8 @@
 name: Pull request labels
 
+# GitHub blocks pull_request_target on public repositories by default.
 on:
-  pull_request_target:
+  pull_request:
     branches: [master]
     types: [opened, synchronize, reopened]
 
@@ -12,6 +13,8 @@ permissions:
 
 jobs:
   label:
+    # Pull requests from forks get a read-only token and cannot be labeled.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
@@ -39,8 +42,7 @@ jobs:
           ensure_label "tests" "C5DEF5" "Automated tests or test tooling"
           ensure_label "ci" "000000" "GitHub Actions or repository automation changes"
 
-      # Reads configuration from the trusted base branch through GitHub's API.
-      # Never check out or run pull request code in this privileged workflow.
+      # Reads configuration and changed paths through GitHub's API, without a checkout.
       - name: Apply labels from changed files
         uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
         with:
